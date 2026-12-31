@@ -1,12 +1,60 @@
-# Command Center — Beta
+# Command Center
 
-> **Projeto em fase beta (0.8.1).** Recursos, interface e integrações ainda estão em evolução.
+> Centro pessoal de informações: mercado, notícias, agenda, tarefas e documentos em um só lugar.
 
-## Comece aqui: executar no seu computador
+**Status:** beta (0.8.1) para uso local · **Linguagens principais:** Python e TypeScript
 
-O **Command Center funciona localmente**, com Docker. Não precisa de Render, Vercel, chave de IA ou servidor contratado. Os dados ficam nos volumes do Docker deste computador. A primeira instalação e a consulta de fontes externas precisam de internet.
+## O que faz
 
-Escolha seu sistema e execute os comandos na ordem. Se o repositório estiver privado, sua conta GitHub precisa ter permissão de acesso; use sua autenticação Git ou a URL SSH se já estiver configurada.
+Junta em um painel o que acontece no mercado e o que a pessoa tem para fazer no dia. Também importa planilhas e PDFs para filtrar, calcular e gerar relatórios. Cada conta tem os próprios dados.
+
+## Principais recursos
+
+- **Visão geral:** até cinco cartões configuráveis.
+- **Economia:** mapa de ações com altas e baixas, e gráficos de Selic, dólar, PIB e IPCA.
+- **Notícias:** Política, Futebol e Economia, com três fontes padrão por categoria e cadastro de fonte própria.
+- **Agenda:** calendário, compromissos, afazeres, avisos, próximos sete dias e alerta de conflito.
+- **Dados e arquivos:** importação de PDF, CSV, XLS e XLSX, filtros, cálculos e relatórios em PDF, CSV e Excel.
+- **Perfil e segurança:** preferências, troca de senha e controle de sessões.
+- **Conexões opcionais:** GitHub, Microsoft, Google Calendar e clima.
+
+## Como foi desenvolvido
+
+- **Monólito modular:** uma API só, com um módulo por assunto em `backend/app/modules/` (economia, notícias, agenda, arquivos, conexões).
+- **Banco versionado:** as mudanças do PostgreSQL são migrações do Alembic, aplicadas quando o serviço sobe.
+- **Dados separados por conta:** senha com hash Argon2 e credenciais das conexões cifradas.
+- **Fontes externas com falha prevista:** a tela mostra o aviso e a data da consulta, e a notícia pode vir de uma fonte alternativa.
+- **Verificação automática:** a cada mudança, o GitHub Actions testa o backend com PostgreSQL, compila a interface e percorre as telas em um navegador.
+
+Mais detalhes: [arquitetura](docs/arquitetura.md), [verificação](docs/verificacao.md), [backup](docs/backup.md) e [plano do MVP](docs/plano-mvp.md).
+
+## Tecnologias
+
+| Camada | Ferramentas |
+| --- | --- |
+| Linguagens | Python, TypeScript e CSS |
+| Interface | React, Vite e Recharts |
+| Servidor | FastAPI, SQLAlchemy e Alembic |
+| Banco de dados | PostgreSQL |
+| Dados e relatórios | Pandas, openpyxl, pypdf e ReportLab |
+| Ambiente | Docker e Docker Compose |
+| Testes | pytest, Playwright e GitHub Actions |
+
+## Estrutura
+
+| Caminho | Responsabilidade |
+| --- | --- |
+| `backend/app/` | API, regras e comandos de conta |
+| `backend/alembic/` | Migrações do banco |
+| `frontend/src/` | Interface |
+| `infra/` | Geração da configuração local |
+| `docs/` | Guias técnicos |
+
+## Como executar
+
+O **Command Center funciona localmente**, com Docker. Não precisa de chaves nem de servidor contratado. Os dados ficam nos volumes do Docker deste computador. A primeira instalação e a consulta de fontes externas precisam de internet.
+
+Escolha seu sistema e execute os comandos na ordem.
 
 ### Linux
 
@@ -115,37 +163,6 @@ docker compose down
 
 **Não use `docker compose down -v` para atualizar:** `-v` remove os volumes, incluindo banco e arquivos. Preserve o `.env`; trocar sua senha não muda a senha de um PostgreSQL já inicializado. Antes de reinstalar ou migrar, consulte [backup e restauração](docs/backup.md).
 
-## Sobre o projeto
-
-O **Command Center** é um centro pessoal de informações e controle diário: reúne o que acontece no mercado com compromissos, tarefas pessoais, dados e documentos em um só lugar.
-
-O objetivo é facilitar a consulta de notícias, empresas, indicadores econômicos e da própria rotina. Funciona independentemente de IA e permite contas separadas, com registros privados por usuário. O repositório se chama `CommanderCenter`; a marca da aplicação é **Command Center**.
-
-### O que está disponível na beta
-
-- **Visão geral:** até cinco cards configuráveis, incluindo tipos repetidos; o quinto ocupa a largura inteira.
-- **Economia:** mapa de ações com altas/baixas e gráficos de Selic, dólar, PIB e IPCA.
-- **Notícias:** Política, Futebol e Economia, três fontes padrão por categoria, escolha de principal/alternativas e cadastro guiado de fonte própria.
-- **Agenda:** calendário, compromissos, afazeres, avisos, resumo do dia, próximos sete dias e alertas de conflito.
-- **Dados e arquivos:** importação de PDF, CSV, XLS e XLSX, filtros, cálculos, análises salvas e relatórios PDF/CSV/Excel.
-- **Perfil e segurança:** preferências, troca de senha e controle de sessões.
-- **Conexões opcionais:** GitHub, Microsoft e Google Calendar, além de clima e registros pessoais/financeiros.
-
-Projetos, atividades e metas anteriores permanecem preservados no banco; algumas dessas áreas saíram da navegação para simplificar a experiência atual.
-
-### Integrações e limites
-
-O núcleo local funciona sem conectar contas externas. Fontes de notícias, clima, cotações e contas conectadas dependem de internet e da disponibilidade dos respectivos provedores.
-
-- O mapa de ações permite configurar sua chave brapi em **Economia → Configurar cotações**. Sem chave, a cobertura inicial é limitada.
-- Dólar/Selic mantêm a frequência diária disponível; IPCA é mensal e PIB é trimestral. Selecionar 24h não cria uma série por hora.
-- Notícias usa uma fonte por vez em cada categoria. Sites com bloqueio, login ou conteúdo dependente de JavaScript podem não permitir leitura.
-- Para conectar contas, consulte [conexões pelo sistema](docs/conexoes-pelo-sistema.md). Credenciais de aplicativos OAuth precisam de configuração administrativa inicial; depois, cada usuário autoriza a própria conta pelo navegador.
-- Lembretes internos não exigem SMTP. Para e-mail, configure o envio conforme o ambiente local.
-- Importações têm limites de tamanho e estrutura; PDFs precisam conter texto extraível.
-
-Veja o [guia de Economia, Notícias e Agenda](docs/economia-noticias-agenda.md) e o [estado atual](docs/estado-atual.md).
-
 ## Dados privados, contas e manutenção
 
 O PostgreSQL fica na rede interna do Docker. Interface e API ficam vinculadas a `127.0.0.1`, para acesso neste computador. **Esta configuração é local e não foi preparada para exposição pública.**
@@ -162,16 +179,34 @@ A operação invalida as sessões existentes. No Linux, use `sudo` se necessári
 
 Links de diagnóstico local: [saúde da API](http://localhost:8000/api/health) e [documentação da API](http://localhost:8000/docs).
 
-## Tecnologias e documentação técnica
+## Testes
 
-| Camada | Tecnologias |
-| --- | --- |
-| Interface | React, TypeScript, Vite, Recharts |
-| Backend | Python, FastAPI, SQLAlchemy, Alembic |
-| Banco relacional | PostgreSQL |
-| Dados e relatórios | Pandas, ReportLab |
-| Execução local | Docker e Docker Compose |
+Com um PostgreSQL descartável em `TEST_DATABASE_URL`, na pasta `backend`:
 
-Arquitetura de monólito modular. Recursos centrais não dependem de IA. Consulte [arquitetura](docs/arquitetura.md), [verificação e testes](docs/verificacao.md), [backup](docs/backup.md) e [plano do MVP](docs/plano-mvp.md).
+```bash
+python -m pytest -q
+```
 
-O GitHub Actions verifica backend com PostgreSQL, compilação do frontend e fluxos de navegador com Docker em ambiente descartável. Não publica a aplicação. Deploy fica para uma etapa futura.
+Na pasta `frontend`:
+
+```bash
+npm ci
+npm run build
+```
+
+## Limites e integrações
+
+O núcleo local funciona sem conectar contas externas. Fontes de notícias, clima, cotações e contas conectadas dependem de internet e da disponibilidade dos respectivos provedores.
+
+- O mapa de ações permite configurar sua chave brapi em **Economia → Configurar cotações**. Sem chave, a cobertura inicial é limitada.
+- Dólar/Selic mantêm a frequência diária disponível; IPCA é mensal e PIB é trimestral. Selecionar 24h não cria uma série por hora.
+- Notícias usa uma fonte por vez em cada categoria. Sites com bloqueio, login ou conteúdo dependente de JavaScript podem não permitir leitura.
+- Para conectar contas, consulte [conexões pelo sistema](docs/conexoes-pelo-sistema.md). Credenciais de aplicativos OAuth precisam de configuração administrativa inicial; depois, cada usuário autoriza a própria conta pelo navegador.
+- Lembretes internos não exigem SMTP. Para e-mail, configure o envio conforme o ambiente local.
+- Importações têm limites de tamanho e estrutura; PDFs precisam conter texto extraível.
+
+Veja o [guia de Economia, Notícias e Agenda](docs/economia-noticias-agenda.md) e o [estado atual](docs/estado-atual.md).
+
+## Autor
+
+[phzl0](https://github.com/phzl0)
